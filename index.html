@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow - Task Management</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="app-container">
@@ -46,6 +47,10 @@
                     <h1>Dashboard</h1>
                     <p>Kelola semua tugasmu dengan mudah.</p>
                 </div>
+
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Ganti tema">
+                    🌙
+                </button>
 
                 <div class="profile">
                     <div class="avatar">U</div>
@@ -91,12 +96,7 @@
 
                     <div class="form-group">
                         <label for="task-title">Nama Tugas</label>
-                        <input
-                            type="text"
-                            id="task-title"
-                            placeholder="Contoh: Mengerjakan project Git"
-                            required
-                        >
+                        <input type="text" id="task-title" placeholder="Contoh: Mengerjakan project Git" required>
                     </div>
 
                     <div class="form-row">
@@ -145,11 +145,7 @@
                         <p>Daftar seluruh tugas yang kamu miliki.</p>
                     </div>
 
-                    <input
-                        type="search"
-                        id="search-task"
-                        placeholder="Cari tugas..."
-                    >
+                    <input type="search" id="search-task" placeholder="Cari tugas...">
                 </div>
 
                 <div class="filter-container">
@@ -181,4 +177,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>
