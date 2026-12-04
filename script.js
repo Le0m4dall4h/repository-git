@@ -1,0 +1,322 @@
+const taskForm = document.getElementById("task-form");
+const taskTitle = document.getElementById("task-title");
+const taskCategory = document.getElementById("task-category");
+const taskPriority = document.getElementById("task-priority");
+const taskDate = document.getElementById("task-date");
+
+const taskListContainer = document.getElementById("task-list-container");
+const searchInput = document.getElementById("search-task");
+
+const submitButton = document.getElementById("submit-button");
+const cancelButton = document.getElementById("cancel-edit");
+
+const totalTasks = document.getElementById("total-tasks");
+const pendingTasks = document.getElementById("pending-tasks");
+const completedTasks = document.getElementById("completed-tasks");
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+let editingId = null;
+
+let currentFilter = "Semua";
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+
+function renderTasks() {
+
+    taskListContainer.innerHTML = "";
+
+    const keyword = searchInput.value.toLowerCase();
+
+    const filteredTasks = tasks.filter(task => {
+
+        const matchesSearch = task.title.toLowerCase().includes(keyword);
+
+        let matchesFilter = true;
+
+        if (currentFilter === "Belum Selesai") {
+            matchesFilter = !task.completed;
+        }
+
+        if (currentFilter === "Selesai") {
+            matchesFilter = task.completed;
+        }
+
+        return matchesSearch && matchesFilter;
+    });
+
+    if (filteredTasks.length === 0) {
+
+        taskListContainer.innerHTML = `
+            <div class="empty-state">
+                Belum ada tugas yang ditemukan.
+            </div>
+        `;
+
+        updateStatistics();
+        return;
+    }
+
+    filteredTasks.forEach(task => {
+
+        const taskElement = document.createElement("div");
+
+        taskElement.className = "task-item";
+
+        // Menggunakan textContent untuk menampilkan input pengguna
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const details = document.createElement("div");
+        details.className = "task-details";
+
+        const title = document.createElement("h3");
+        title.textContent = task.title;
+
+        if (task.completed) {
+            title.classList.add("task-completed");
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+
+        const category = document.createElement("span");
+        category.textContent = task.category;
+
+        const date = document.createElement("span");
+        date.textContent = task.date ? `Deadline: ${task.date}` : "Tanpa deadline";
+
+        const priority = document.createElement("span");
+        priority.className = `priority ${task.priority}`;
+        priority.textContent = task.priority;
+
+        meta.append(category, date, priority);
+        details.append(title, meta);
+        info.append(checkbox, details);
+
+        // Tombol aksi
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "btn-edit";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => editTask(task.id));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "btn-delete";
+        deleteButton.textContent = "Hapus";
+        deleteButton.addEventListener("click", () => deleteTask(task.id));
+
+        actions.append(editButton, deleteButton);
+
+        taskElement.append(info, actions);
+
+        taskListContainer.appendChild(taskElement);
+
+    });
+
+    updateStatistics();
+}
+
+// =================================
+// CREATE TASK
+// =================================
+
+taskForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const title = taskTitle.value.trim();
+
+    if (!title) {
+        alert("Nama tugas tidak boleh kosong!");
+        return;
+    }
+
+    if (editingId !== null) {
+
+        // UPDATE TASK
+        const taskIndex = tasks.findIndex(task => task.id === editingId);
+
+        if (taskIndex !== -1) {
+
+            tasks[taskIndex] = {
+                ...tasks[taskIndex],
+                title: title,
+                category: taskCategory.value,
+                priority: taskPriority.value,
+                date: taskDate.value
+            };
+
+        }
+
+        editingId = null;
+
+        submitButton.textContent = "+ Tambah Tugas";
+        cancelButton.classList.add("hidden");
+
+    } else {
+
+        // CREATE TASK
+        const newTask = {
+            id: Date.now(),
+            title: title,
+            category: taskCategory.value,
+            priority: taskPriority.value,
+            date: taskDate.value,
+            completed: false
+        };
+
+        tasks.push(newTask);
+
+    }
+
+    saveTasks();
+    renderTasks();
+
+    taskForm.reset();
+});
+
+// =================================
+// UPDATE TASK STATUS
+// =================================
+
+function toggleTask(id) {
+
+    tasks = tasks.map(task => {
+
+        if (task.id === id) {
+            return {
+                ...task,
+                completed: !task.completed
+            };
+        }
+
+        return task;
+    });
+
+    saveTasks();
+    renderTasks();
+}
+
+// =================================
+// EDIT TASK
+// =================================
+
+function editTask(id) {
+
+    const task = tasks.find(task => task.id === id);
+
+    if (!task) return;
+
+    editingId = id;
+
+    taskTitle.value = task.title;
+    taskCategory.value = task.category;
+    taskPriority.value = task.priority;
+    taskDate.value = task.date;
+
+    submitButton.textContent = "Simpan Perubahan";
+    cancelButton.classList.remove("hidden");
+
+    taskTitle.focus();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// =================================
+// CANCEL EDIT
+// =================================
+
+cancelButton.addEventListener("click", function() {
+
+    editingId = null;
+
+    taskForm.reset();
+
+    submitButton.textContent = "+ Tambah Tugas";
+    cancelButton.classList.add("hidden");
+
+});
+
+// =================================
+// DELETE TASK
+// =================================
+
+function deleteTask(id) {
+
+    const confirmation = confirm("Apakah kamu yakin ingin menghapus tugas ini?");
+
+    if (!confirmation) return;
+
+    tasks = tasks.filter(task => task.id !== id);
+
+    saveTasks();
+    renderTasks();
+}
+
+// =================================
+// SEARCH TASK
+// =================================
+
+searchInput.addEventListener("input", renderTasks);
+
+// =================================
+// FILTER TASK
+// =================================
+
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+filterButtons.forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        filterButtons.forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        currentFilter = this.dataset.filter;
+
+        renderTasks();
+
+    });
+
+});
+
+// =================================
+// STATISTICS
+// =================================
+
+function updateStatistics() {
+
+    const total = tasks.length;
+
+    const completed = tasks.filter(task => task.completed).length;
+
+    const pending = total - completed;
+
+    totalTasks.textContent = total;
+    completedTasks.textContent = completed;
+    pendingTasks.textContent = pending;
+}
+
+// =================================
+// INITIALIZE APPLICATION
+// =================================
+
+renderTasks();
