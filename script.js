@@ -1,4 +1,6 @@
+
 const taskForm = document.getElementById("task-form");
+const taskFile = document.getElementById("task-file");
 const taskTitle = document.getElementById("task-title");
 const taskCategory = document.getElementById("task-category");
 const taskPriority = document.getElementById("task-priority");
@@ -23,12 +25,32 @@ tasks = tasks.map((task) => ({
 }));
 
 let editingId = null;
-
 let currentFilter = "Semua";
 
 function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
+
+// Membaca file lampiran
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      resolve(reader.result);
+    };
+
+    reader.onerror = function () {
+      reject(new Error("Gagal membaca file"));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+// =================================
+// RENDER TASKS
+// =================================
 
 function renderTasks() {
   taskListContainer.innerHTML = "";
@@ -53,10 +75,10 @@ function renderTasks() {
 
   if (filteredTasks.length === 0) {
     taskListContainer.innerHTML = `
-            <div class="empty-state">
-                Belum ada tugas yang ditemukan.
-            </div>
-        `;
+      <div class="empty-state">
+        Belum ada tugas yang ditemukan.
+      </div>
+    `;
 
     updateStatistics();
     return;
@@ -64,10 +86,8 @@ function renderTasks() {
 
   filteredTasks.forEach((task) => {
     const taskElement = document.createElement("div");
-
     taskElement.className = "task-item";
 
-    // Menggunakan textContent untuk menampilkan input pengguna
     const info = document.createElement("div");
     info.className = "task-info";
 
@@ -94,15 +114,48 @@ function renderTasks() {
     category.textContent = task.category;
 
     const date = document.createElement("span");
-    date.textContent = task.date ? `Deadline: ${task.date}` : "Tanpa deadline";
+    date.textContent = task.date
+      ? `Deadline: ${task.date}`
+      : "Tanpa deadline";
 
     const priority = document.createElement("span");
     priority.className = `priority ${task.priority}`;
     priority.textContent = task.priority;
 
     meta.append(category, date, priority);
-    details.append(title, meta);
 
+    // Menampilkan lampiran
+    if (task.attachment) {
+      const attachmentName = document.createElement("span");
+      attachmentName.textContent = `📎 ${task.attachment.name}`;
+      meta.appendChild(attachmentName);
+
+      // Tombol lihat
+      if (
+        task.attachment.type === "application/pdf" ||
+        ["image/png", "image/jpeg", "image/gif", "image/webp"].includes(
+          task.attachment.type
+        )
+      ) {
+        const viewLink = document.createElement("a");
+        viewLink.href = task.attachment.data;
+        viewLink.target = "_blank";
+        viewLink.rel = "noopener noreferrer";
+        viewLink.textContent = "Lihat";
+
+        meta.appendChild(viewLink);
+      }
+
+      // Tombol unduh
+      const downloadLink = document.createElement("a");
+      downloadLink.href = task.attachment.data;
+      downloadLink.download = task.attachment.name;
+      downloadLink.textContent = "Unduh";
+
+      meta.appendChild(downloadLink);
+    }
+
+    details.append(title, meta);
     info.append(checkbox, details);
 
     // Tombol aksi
@@ -167,14 +220,12 @@ function renderTasks() {
       commentTitle,
       commentInput,
       commentButton,
-      commentList,
+      commentList
     );
 
-    // Memasukkan komentar ke dalam detail tugas
     details.appendChild(commentSection);
 
     actions.append(editButton, deleteButton);
-
     taskElement.append(info, actions);
 
     taskListContainer.appendChild(taskElement);
@@ -187,13 +238,32 @@ function renderTasks() {
 // CREATE TASK
 // =================================
 
-taskForm.addEventListener("submit", function (event) {
+taskForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
   const title = taskTitle.value.trim();
 
   if (!title) {
     alert("Nama tugas tidak boleh kosong!");
+    return;
+  }
+
+  let attachment = null;
+
+  try {
+    const file = taskFile ? taskFile.files[0] : null;
+
+    if (file) {
+      const fileData = await readFile(file);
+
+      attachment = {
+        name: file.name,
+        type: file.type,
+        data: fileData,
+      };
+    }
+  } catch (error) {
+    alert("Gagal membaca file lampiran!");
     return;
   }
 
@@ -208,6 +278,7 @@ taskForm.addEventListener("submit", function (event) {
         category: taskCategory.value,
         priority: taskPriority.value,
         date: taskDate.value,
+        attachment: attachment || tasks[taskIndex].attachment || null,
       };
     }
 
@@ -225,6 +296,7 @@ taskForm.addEventListener("submit", function (event) {
       date: taskDate.value,
       completed: false,
       comments: [],
+      attachment: attachment,
     };
 
     tasks.push(newTask);
@@ -301,7 +373,9 @@ cancelButton.addEventListener("click", function () {
 // =================================
 
 function deleteTask(id) {
-  const confirmation = confirm("Apakah kamu yakin ingin menghapus tugas ini?");
+  const confirmation = confirm(
+    "Apakah kamu yakin ingin menghapus tugas ini?"
+  );
 
   if (!confirmation) return;
 

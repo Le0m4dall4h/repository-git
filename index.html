@@ -11,32 +11,131 @@
 <body>
 
     <div class="app-container">
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-icon">✓</span>
+          <h2>TaskFlow</h2>
+        </div>
 
-        <aside class="sidebar">
-            <div class="logo">
-                <span class="logo-icon">✓</span>
-                <h2>TaskFlow</h2>
+        <div class="sidebar-menu">
+          <p class="menu-label">MENU</p>
+
+          <a href="#" class="menu-item active"> <span>▦</span> Dashboard </a>
+
+          <a href="semua-tugas.html" class="menu-item">
+            <span>☑</span> Semua Tugas
+          </a>
+
+          <a href="#task-list" class="menu-item"> <span>◷</span> Aktivitas </a>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Task Management App</p>
+          <small>Kelompok Yakuza - Git Project</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Kelola semua tugasmu dengan mudah.</p>
+          </div>
+
+          <div class="profile">
+            <div class="avatar">U</div>
+            <span>My Account</span>
+          </div>
+        </header>
+
+        <section class="stats-container">
+          <div class="stat-card">
+            <div class="stat-icon purple">▦</div>
+            <div>
+              <p>Total Tugas</p>
+              <h2 id="total-tasks">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon orange">◷</div>
+            <div>
+              <p>Belum Selesai</p>
+              <h2 id="pending-tasks">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <div>
+              <p>Selesai</p>
+              <h2 id="completed-tasks">0</h2>
+            </div>
+          </div>
+        </section>
+
+        <section class="task-form-card">
+          <div class="section-heading">
+            <h2>Tambah Tugas Baru</h2>
+            <p>Masukkan tugas yang ingin kamu kerjakan.</p>
+          </div>
+
+          <form id="task-form">
+            <div class="form-group">
+              <label for="task-title">Nama Tugas</label>
+              <input
+                type="text"
+                id="task-title"
+                placeholder="Contoh: Mengerjakan project Git"
+                required
+              />
             </div>
 
-            <div class="sidebar-menu">
-                <p class="menu-label">MENU</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="task-category">Kategori</label>
+                <select id="task-category">
+                  <option value="Pekerjaan">Pekerjaan</option>
+                  <option value="Belajar">Belajar</option>
+                  <option value="Pribadi">Pribadi</option>
+                </select>
+              </div>
 
-                <a href="#" class="menu-item active">
-                    <span>▦</span> Dashboard
-                </a>
+              <div class="form-group">
+                <label for="task-priority">Prioritas</label>
+                <select id="task-priority">
+                  <option value="Rendah">Rendah</option>
+                  <option value="Sedang">Sedang</option>
+                  <option value="Tinggi">Tinggi</option>
+                </select>
+              </div>
 
-                <a href="#task-list" class="menu-item">
-                    <span>☑</span> Semua Tugas
-                </a>
-
-                <a href="#task-list" class="menu-item">
-                    <span>◷</span> Aktivitas
-                </a>
+              <div class="form-group">
+                <label for="task-date">Deadline</label>
+                <input type="date" id="task-date" />
+              </div>
             </div>
 
-            <div class="sidebar-footer">
-                <p>Task Management App</p>
-                <small>Kelompok Yakuza - Git Project</small>
+            <div class="form-group">
+              <label for="task-file">Lampiran Dokumen</label>
+              <input type="file" id="task-file" />
+            </div>
+
+            <button type="submit" class="btn-primary" id="submit-button">
+              + Tambah Tugas
+            </button>
+
+            <button type="button" class="btn-cancel hidden" id="cancel-edit">
+              Batal
+            </button>
+          </form>
+        </section>
+
+        <section class="task-list-card" id="task-list">
+          <div class="task-list-header">
+            <div>
+              <h2>Daftar Tugas</h2>
+              <p>Daftar seluruh tugas yang kamu miliki.</p>
             </div>
         </aside>
 
