@@ -103,9 +103,6 @@ function renderTasks() {
     meta.append(category, date, priority);
     details.append(title, meta);
 
-    // Masukkan area komentar ke dalam detail tugas
-    details.appendChild(commentSection);
-
     info.append(checkbox, details);
 
     // Tombol aksi
@@ -172,6 +169,9 @@ function renderTasks() {
       commentButton,
       commentList,
     );
+
+    // Memasukkan komentar ke dalam detail tugas
+    details.appendChild(commentSection);
 
     actions.append(editButton, deleteButton);
 
