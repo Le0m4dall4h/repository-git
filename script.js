@@ -1,3 +1,4 @@
+
 const taskForm = document.getElementById("task-form");
 const taskFile = document.getElementById("task-file");
 const taskTitle = document.getElementById("task-title");
@@ -17,14 +18,20 @@ const completedTasks = document.getElementById("completed-tasks");
 
 let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-let editingId = null;
+// Menyiapkan komentar untuk setiap tugas
+tasks = tasks.map((task) => ({
+  ...task,
+  comments: Array.isArray(task.comments) ? task.comments : [],
+}));
 
+let editingId = null;
 let currentFilter = "Semua";
 
 function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
+// Membaca file lampiran
 function readFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -34,12 +41,16 @@ function readFile(file) {
     };
 
     reader.onerror = function () {
-      reject("Gagal membaca file");
+      reject(new Error("Gagal membaca file"));
     };
 
     reader.readAsDataURL(file);
   });
 }
+
+// =================================
+// RENDER TASKS
+// =================================
 
 function renderTasks() {
   taskListContainer.innerHTML = "";
@@ -64,10 +75,10 @@ function renderTasks() {
 
   if (filteredTasks.length === 0) {
     taskListContainer.innerHTML = `
-            <div class="empty-state">
-                Belum ada tugas yang ditemukan.
-            </div>
-        `;
+      <div class="empty-state">
+        Belum ada tugas yang ditemukan.
+      </div>
+    `;
 
     updateStatistics();
     return;
@@ -75,10 +86,8 @@ function renderTasks() {
 
   filteredTasks.forEach((task) => {
     const taskElement = document.createElement("div");
-
     taskElement.className = "task-item";
 
-    // Menggunakan textContent untuk menampilkan input pengguna
     const info = document.createElement("div");
     info.className = "task-info";
 
@@ -105,28 +114,30 @@ function renderTasks() {
     category.textContent = task.category;
 
     const date = document.createElement("span");
-    date.textContent = task.date ? `Deadline: ${task.date}` : "Tanpa deadline";
+    date.textContent = task.date
+      ? `Deadline: ${task.date}`
+      : "Tanpa deadline";
 
     const priority = document.createElement("span");
     priority.className = `priority ${task.priority}`;
     priority.textContent = task.priority;
 
     meta.append(category, date, priority);
+
+    // Menampilkan lampiran
     if (task.attachment) {
       const attachmentName = document.createElement("span");
-
       attachmentName.textContent = `📎 ${task.attachment.name}`;
-
       meta.appendChild(attachmentName);
-      // Tombol Lihat
+
+      // Tombol lihat
       if (
         task.attachment.type === "application/pdf" ||
         ["image/png", "image/jpeg", "image/gif", "image/webp"].includes(
-          task.attachment.type,
+          task.attachment.type
         )
       ) {
         const viewLink = document.createElement("a");
-
         viewLink.href = task.attachment.data;
         viewLink.target = "_blank";
         viewLink.rel = "noopener noreferrer";
@@ -135,15 +146,15 @@ function renderTasks() {
         meta.appendChild(viewLink);
       }
 
-      // Tombol Unduh
+      // Tombol unduh
       const downloadLink = document.createElement("a");
-
       downloadLink.href = task.attachment.data;
       downloadLink.download = task.attachment.name;
       downloadLink.textContent = "Unduh";
 
       meta.appendChild(downloadLink);
     }
+
     details.append(title, meta);
     info.append(checkbox, details);
 
@@ -161,8 +172,60 @@ function renderTasks() {
     deleteButton.textContent = "Hapus";
     deleteButton.addEventListener("click", () => deleteTask(task.id));
 
-    actions.append(editButton, deleteButton);
+    // AREA KOMENTAR
+    const commentSection = document.createElement("div");
+    commentSection.className = "comment-section";
 
+    const commentTitle = document.createElement("h4");
+    commentTitle.textContent = "Komentar";
+
+    const commentInput = document.createElement("input");
+    commentInput.type = "text";
+    commentInput.placeholder = "Tulis komentar...";
+
+    const commentButton = document.createElement("button");
+    commentButton.textContent = "Kirim";
+    commentButton.className = "btn-comment";
+
+    const commentList = document.createElement("div");
+    commentList.className = "comment-list";
+
+    // Menampilkan komentar yang sudah tersimpan
+    task.comments.forEach((comment) => {
+      const commentItem = document.createElement("p");
+      commentItem.textContent = comment;
+      commentList.appendChild(commentItem);
+    });
+
+    // Menambahkan komentar baru
+    commentButton.addEventListener("click", () => {
+      const comment = commentInput.value.trim();
+
+      if (!comment) {
+        alert("Komentar tidak boleh kosong!");
+        return;
+      }
+
+      const taskIndex = tasks.findIndex((item) => item.id === task.id);
+
+      if (taskIndex === -1) return;
+
+      tasks[taskIndex].comments.push(comment);
+
+      saveTasks();
+      renderTasks();
+    });
+
+    commentSection.append(
+      commentTitle,
+      commentInput,
+      commentButton,
+      commentList
+    );
+
+    details.appendChild(commentSection);
+
+    actions.append(editButton, deleteButton);
     taskElement.append(info, actions);
 
     taskListContainer.appendChild(taskElement);
@@ -179,22 +242,28 @@ taskForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
   const title = taskTitle.value.trim();
-  const file = taskFile.files[0];
-
-  let attachment = null;
-
-  if (file) {
-    const fileData = await readFile(file);
-
-    attachment = {
-      name: file.name,
-      type: file.type,
-      data: fileData,
-    };
-  }
 
   if (!title) {
     alert("Nama tugas tidak boleh kosong!");
+    return;
+  }
+
+  let attachment = null;
+
+  try {
+    const file = taskFile ? taskFile.files[0] : null;
+
+    if (file) {
+      const fileData = await readFile(file);
+
+      attachment = {
+        name: file.name,
+        type: file.type,
+        data: fileData,
+      };
+    }
+  } catch (error) {
+    alert("Gagal membaca file lampiran!");
     return;
   }
 
@@ -226,6 +295,7 @@ taskForm.addEventListener("submit", async function (event) {
       priority: taskPriority.value,
       date: taskDate.value,
       completed: false,
+      comments: [],
       attachment: attachment,
     };
 
@@ -303,7 +373,9 @@ cancelButton.addEventListener("click", function () {
 // =================================
 
 function deleteTask(id) {
-  const confirmation = confirm("Apakah kamu yakin ingin menghapus tugas ini?");
+  const confirmation = confirm(
+    "Apakah kamu yakin ingin menghapus tugas ini?"
+  );
 
   if (!confirmation) return;
 
@@ -354,6 +426,34 @@ function updateStatistics() {
   completedTasks.textContent = completed;
   pendingTasks.textContent = pending;
 }
+
+// =================================
+// DARK MODE
+// =================================
+
+const themeToggle = document.getElementById("theme-toggle");
+
+// Mengambil tema yang tersimpan
+let savedTheme = localStorage.getItem("theme");
+
+// Mengatur tema saat halaman dibuka
+if (savedTheme === "dark") {
+  document.body.classList.add("dark-mode");
+  themeToggle.textContent = "☀️";
+}
+
+// Mengganti tema ketika tombol diklik
+themeToggle.addEventListener("click", function () {
+  document.body.classList.toggle("dark-mode");
+
+  if (document.body.classList.contains("dark-mode")) {
+    localStorage.setItem("theme", "dark");
+    themeToggle.textContent = "☀️";
+  } else {
+    localStorage.setItem("theme", "light");
+    themeToggle.textContent = "🌙";
+  }
+});
 
 // =================================
 // INITIALIZE APPLICATION
