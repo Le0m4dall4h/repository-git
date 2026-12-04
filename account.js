@@ -1,140 +1,185 @@
-const STORAGE_KEY = "taskapp_profile";
-const MAX_PHOTO_BYTES = 1024 * 1024; // 1 MB
+const profileView = document.getElementById('profile-view');
+const profileEdit = document.getElementById('profile-edit');
 
-// Avatar bawaan (inisial) agar tidak perlu file gambar
-function defaultAvatar(name) {
-  const initial = (name || "?").trim().charAt(0).toUpperCase() || "?";
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112">` +
-    `<rect width="100%" height="100%" fill="#2f6fed"/>` +
-    `<text x="50%" y="50%" fill="#fff" font-size="52" font-family="sans-serif" ` +
-    `text-anchor="middle" dominant-baseline="central">${initial}</text></svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
+const viewPhoto = document.getElementById('view-photo');
+const viewName = document.getElementById('view-name');
+const viewEmail = document.getElementById('view-email');
+const viewPhone = document.getElementById('view-phone');
+const viewBio = document.getElementById('view-bio');
+
+const editPhoto = document.getElementById('edit-photo');
+
+const inputName = document.getElementById('input-name');
+const inputEmail = document.getElementById('input-email');
+const inputPhone = document.getElementById('input-phone');
+const inputBio = document.getElementById('input-bio');
+const inputPhoto = document.getElementById('input-photo');
+
+const formError = document.getElementById('form-error');
+
+const btnEdit = document.getElementById('btn-edit');
+const btnSave = document.getElementById('btn-save');
+const btnCancel = document.getElementById('btn-cancel');
+const btnRemovePhoto = document.getElementById('btn-remove-photo');
 
 const defaultProfile = {
-  name: "Nama Pengguna",
-  email: "user@email.com",
-  phone: "-",
-  bio: "Belum ada bio.",
-  photo: ""
+    name: 'Mac Miller',
+    email: 'user@gmail.com',
+    phone: '081234567890',
+    bio: 'Belum ada bio.',
+    photo: ''
 };
 
-function loadProfile() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return { ...defaultProfile, ...saved };
-  } catch {
-    return { ...defaultProfile };
-  }
+let profile = JSON.parse(localStorage.getItem('myProfile')) || defaultProfile;
+
+let temporaryPhoto = profile.photo;
+function renderProfile() {
+
+    viewName.textContent = profile.name;
+    viewEmail.textContent = profile.email;
+    viewPhone.textContent = profile.phone;
+    viewBio.textContent = profile.bio;
+
+    const photo = profile.photo || 'https://placehold.co/150x150?text=Profile';
+
+    viewPhoto.src = photo;
+    editPhoto.src = photo;
+
 }
-
-function saveProfile(profile) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-    return true;
-  } catch {
-    return false; // mis. penyimpanan penuh
-  }
-}
-
-// Elemen
-const $ = (id) => document.getElementById(id);
-const viewBox = $("profile-view");
-const editBox = $("profile-edit");
-const errorEl = $("form-error");
-
-let profile = loadProfile();
-let draftPhoto = ""; // foto sementara saat edit
-
-function renderView() {
-  $("view-name").textContent = profile.name;
-  $("view-email").textContent = profile.email;
-  $("view-phone").textContent = profile.phone;
-  $("view-bio").textContent = profile.bio;
-  $("view-photo").src = profile.photo || defaultAvatar(profile.name);
-}
-
 function openEdit() {
-  $("input-name").value = profile.name;
-  $("input-email").value = profile.email;
-  $("input-phone").value = profile.phone === "-" ? "" : profile.phone;
-  $("input-bio").value = profile.bio === defaultProfile.bio ? "" : profile.bio;
-  draftPhoto = profile.photo;
-  $("edit-photo").src = draftPhoto || defaultAvatar(profile.name);
-  errorEl.textContent = "";
-  viewBox.hidden = true;
-  editBox.hidden = false;
-  $("input-name").focus();
+
+    profileView.hidden = true;
+    profileEdit.hidden = false;
+
+    inputName.value = profile.name;
+    inputEmail.value = profile.email;
+    inputPhone.value = profile.phone;
+    inputBio.value = profile.bio;
+
+    temporaryPhoto = profile.photo;
+
+    formError.textContent = '';
+
 }
 
-function closeEdit() {
-  editBox.hidden = true;
-  viewBox.hidden = false;
+function cancelEdit() {
+
+    profileEdit.hidden = true;
+    profileView.hidden = false;
+
+    temporaryPhoto = profile.photo;
+
+    inputPhoto.value = '';
+
+    formError.textContent = '';
+
+    renderProfile();
+
 }
+inputPhoto.addEventListener('change', function () {
 
-function handlePhoto(event) {
-  const file = event.target.files[0];
-  if (!file) return;
+    const file = this.files[0];
 
-  if (!file.type.startsWith("image/")) {
-    errorEl.textContent = "File harus berupa gambar.";
-    return;
-  }
-  if (file.size > MAX_PHOTO_BYTES) {
-    errorEl.textContent = "Ukuran foto maksimal 1 MB.";
-    return;
-  }
+    if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    draftPhoto = reader.result;
-    $("edit-photo").src = draftPhoto;
-    errorEl.textContent = "";
-  };
-  reader.readAsDataURL(file);
-}
+    if (!file.type.startsWith('image/')) {
+        formError.textContent = 'File harus berupa gambar!';
+        this.value = '';
+        return;
+    }
 
-function handleSave() {
-  const name = $("input-name").value.trim();
-  const email = $("input-email").value.trim();
-  const phone = $("input-phone").value.trim();
-  const bio = $("input-bio").value.trim();
+    if (file.size > 2 * 1024 * 1024) {
+        formError.textContent = 'Ukuran foto maksimal 2 MB!';
+        this.value = '';
+        return;
+    }
 
-  if (!name) {
-    errorEl.textContent = "Nama tidak boleh kosong.";
-    return;
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errorEl.textContent = "Format email tidak valid.";
-    return;
-  }
+    const reader = new FileReader();
 
-  const updated = {
-    name,
-    email,
-    phone: phone || "-",
-    bio: bio || defaultProfile.bio,
-    photo: draftPhoto
-  };
+    reader.onload = function (event) {
 
-  if (!saveProfile(updated)) {
-    errorEl.textContent = "Gagal menyimpan. Coba pakai foto yang lebih kecil.";
-    return;
-  }
-  profile = updated;
-  renderView();
-  closeEdit();
-}
+        temporaryPhoto = event.target.result;
 
-// Event
-$("btn-edit").addEventListener("click", openEdit);
-$("btn-cancel").addEventListener("click", closeEdit);
-$("btn-save").addEventListener("click", handleSave);
-$("input-photo").addEventListener("change", handlePhoto);
-$("btn-remove-photo").addEventListener("click", () => {
-  draftPhoto = "";
-  $("edit-photo").src = defaultAvatar($("input-name").value);
+        editPhoto.src = temporaryPhoto;
+
+        formError.textContent = '';
+
+    };
+
+    reader.readAsDataURL(file);
+
 });
 
-renderView();
+btnRemovePhoto.addEventListener('click', function () {
+
+    temporaryPhoto = '';
+
+    editPhoto.src = 'https://placehold.co/150x150?text=Profile';
+
+    inputPhoto.value = '';
+
+});
+
+function saveProfile() {
+
+    const name = inputName.value.trim();
+    const email = inputEmail.value.trim();
+    const phone = inputPhone.value.trim();
+    const bio = inputBio.value.trim();
+
+
+    if (!name || !email || !phone) {
+        formError.textContent = 'Nama, email, dan nomor HP wajib diisi!';
+        return;
+    }
+
+    if (!inputEmail.checkValidity()) {
+        formError.textContent = 'Format email tidak valid!';
+        return;
+    }
+
+  
+
+    profile = {
+        name: name,
+        email: email,
+        phone: phone,
+        bio: bio || 'Belum ada bio.',
+        photo: temporaryPhoto
+    };
+
+
+    try {
+
+        localStorage.setItem('myProfile', JSON.stringify(profile));
+
+    } catch (error) {
+
+        formError.textContent = 'Gagal menyimpan data. Ukuran foto mungkin terlalu besar.';
+        return;
+
+    }
+
+  
+
+    renderProfile();
+
+    profileEdit.hidden = true;
+    profileView.hidden = false;
+
+    inputPhoto.value = '';
+
+    formError.textContent = '';
+
+}
+
+
+
+
+btnEdit.addEventListener('click', openEdit);
+
+btnSave.addEventListener('click', saveProfile);
+
+btnCancel.addEventListener('click', cancelEdit);
+
+renderProfile();
