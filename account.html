@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Account - Task Management</title>
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <main class="account">
+    <a class="back" href="index.html">&larr; Kembali ke daftar tugas</a>
+    <h1>My Account</h1>
+
+    <!-- Tampilan profil -->
+    <section id="profile-view" class="card">
+      <img id="view-photo" class="avatar" alt="Foto profil">
+      <div class="info">
+        <h2 id="view-name"></h2>
+        <dl>
+          <dt>Email</dt><dd id="view-email"></dd>
+          <dt>No. HP</dt><dd id="view-phone"></dd>
+          <dt>Bio</dt><dd id="view-bio"></dd>
+        </dl>
+        <button id="btn-edit" type="button">Edit profil</button>
+      </div>
+    </section>
+
+    <!-- Form edit profil -->
+    <section id="profile-edit" class="card" hidden>
+      <div class="photo-edit">
+        <img id="edit-photo" class="avatar" alt="Pratinjau foto profil">
+        <label class="file-btn">
+          Ganti foto
+          <input type="file" id="input-photo" accept="image/*" hidden>
+        </label>
+        <button id="btn-remove-photo" type="button" class="link">Hapus foto</button>
+      </div>
+
+      <div class="fields">
+        <label for="input-name">Nama</label>
+        <input id="input-name" type="text" maxlength="50">
+
+        <label for="input-email">Email</label>
+        <input id="input-email" type="email">
+
+        <label for="input-phone">No. HP</label>
+        <input id="input-phone" type="tel">
+
+        <label for="input-bio">Bio</label>
+        <textarea id="input-bio" rows="3" maxlength="160"></textarea>
+
+        <p id="form-error" class="error" role="alert"></p>
+
+        <div class="actions">
+          <button id="btn-save" type="button">Simpan perubahan</button>
+          <button id="btn-cancel" type="button" class="secondary">Batal</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="account.js"></script>
+</body>
+</html>
