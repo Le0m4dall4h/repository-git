@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aktivitas - TaskFlow</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-icon">✓</span>
+          <h2>TaskFlow</h2>
+        </div>
+
+        <div class="sidebar-menu">
+          <p class="menu-label">MENU</p>
+
+          <a href="index.html" class="menu-item"> <span>▦</span> Dashboard </a>
+
+          <a href="semua-tugas.html" class="menu-item">
+            <span>☑</span> Semua Tugas
+          </a>
+
+          <a href="aktivitas.html" class="menu-item active">
+            <span>◷</span> Aktivitas
+          </a>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Task Management App</p>
+          <small>Kelompok Yakuza - Git Project</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Aktivitas</h1>
+            <p>Riwayat kegiatan pengelolaan tugasmu.</p>
+          </div>
+
+          <div class="profile">
+            <button
+              type="button"
+              id="theme-toggle"
+              class="theme-toggle"
+              aria-label="Ganti tema"
+            >
+              🌙
+            </button>
+
+            <a href="account.html" class="account-link">
+              <div class="avatar">U</div>
+              <span>My Account</span>
+            </a>
+          </div>
+        </header>
+
+        <section class="task-list-card">
+          <div class="task-list-header">
+            <div>
+              <h2>Riwayat Aktivitas</h2>
+              <p>Semua kegiatan yang telah kamu lakukan.</p>
+            </div>
+
+            <button type="button" class="btn-delete" id="clear-activity">
+              Hapus Riwayat
+            </button>
+          </div>
+
+          <div id="activity-list"></div>
+        </section>
+
+        <footer class="footer">
+          © 2026 TaskFlow. Dibuat oleh Kelompok Yakuza.
+        </footer>
+      </main>
+    </div>
+
+    <script src="aktivitas.js"></script>
+  </body>
+</html>
