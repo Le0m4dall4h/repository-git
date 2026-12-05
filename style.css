@@ -598,3 +598,20 @@ body.dark-mode .comment-section input {
   color: white;
   border-color: #55556b;
 }
+
+.account-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+body.dark-mode .account-link {
+    color: #ffffff;
+}
+
+body.dark-mode .account-link:hover {
+    color: #a5b4fc;
+}

@@ -1,99 +1,99 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Semua Tugas - TaskFlow</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
     <div class="app-container">
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-icon">✓</span>
+          <h2>TaskFlow</h2>
+        </div>
 
-        <aside class="sidebar">
-            <div class="logo">
-                <span class="logo-icon">✓</span>
-                <h2>TaskFlow</h2>
+        <div class="sidebar-menu">
+          <p class="menu-label">MENU</p>
+
+          <a href="index.html" class="menu-item"> <span>▦</span> Dashboard </a>
+
+          <a href="semua-tugas.html" class="menu-item active">
+            <span>☑</span> Semua Tugas
+          </a>
+
+          <a href="index.html#task-list" class="menu-item">
+            <span>◷</span> Aktivitas
+          </a>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Task Management App</p>
+          <small>Kelompok Yakuza - Git Project</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Semua Tugas</h1>
+            <p>Kelola dan pantau seluruh tugasmu.</p>
+          </div>
+
+          <div class="profile">
+            <button
+              type="button"
+              id="theme-toggle"
+              class="theme-toggle"
+              aria-label="Ganti tema"
+            >
+              🌙
+            </button>
+            <a href="account.html" class="account-link">
+              <div class="avatar">U</div>
+              <span>My Account</span>
+            </a>
+          </div>
+        </header>
+
+        <section class="task-list-card">
+          <div class="task-list-header">
+            <div>
+              <h2>Daftar Seluruh Tugas</h2>
+              <p id="task-count">Memuat tugas...</p>
             </div>
 
-            <div class="sidebar-menu">
-                <p class="menu-label">MENU</p>
+            <input
+              type="search"
+              id="search-all-task"
+              placeholder="Cari tugas..."
+            />
+          </div>
 
-                <a href="index.html" class="menu-item">
-                    <span>▦</span> Dashboard
-                </a>
+          <div class="filter-container">
+            <button class="filter-btn active" data-filter="Semua">
+              Semua Tugas
+            </button>
 
-                <a href="semua-tugas.html" class="menu-item active">
-                    <span>☑</span> Semua Tugas
-                </a>
+            <button class="filter-btn" data-filter="Belum Selesai">
+              Belum Selesai
+            </button>
 
-                <a href="index.html#task-list" class="menu-item">
-                    <span>◷</span> Aktivitas
-                </a>
-            </div>
+            <button class="filter-btn" data-filter="Selesai">
+              Tugas Selesai
+            </button>
+          </div>
 
-            <div class="sidebar-footer">
-                <p>Task Management App</p>
-                <small>Kelompok Yakuza - Git Project</small>
-            </div>
-        </aside>
+          <div id="all-task-container"></div>
+        </section>
 
-        <main class="main-content">
-
-            <header class="topbar">
-                <div>
-                    <h1>Semua Tugas</h1>
-                    <p>Kelola dan pantau seluruh tugasmu.</p>
-                </div>
-
-                <div class="profile">
-                    <div class="avatar">U</div>
-                    <span>My Account</span>
-                </div>
-            </header>
-
-            <section class="task-list-card">
-
-                <div class="task-list-header">
-                    <div>
-                        <h2>Daftar Seluruh Tugas</h2>
-                        <p id="task-count">Memuat tugas...</p>
-                    </div>
-
-                    <input
-                        type="search"
-                        id="search-all-task"
-                        placeholder="Cari tugas..."
-                    >
-                </div>
-
-                <div class="filter-container">
-                    <button class="filter-btn active" data-filter="Semua">
-                        Semua Tugas
-                    </button>
-
-                    <button class="filter-btn" data-filter="Belum Selesai">
-                        Belum Selesai
-                    </button>
-
-                    <button class="filter-btn" data-filter="Selesai">
-                       Tugas Selesai
-                    </button>
-                </div>
-
-                <div id="all-task-container"></div>
-
-            </section>
-
-            <footer class="footer">
-                © 2026 TaskFlow. Dibuat oleh Kelompok Yakuza.
-            </footer>
-
-        </main>
+        <footer class="footer">
+          © 2026 TaskFlow. Dibuat oleh Kelompok Yakuza.
+        </footer>
+      </main>
     </div>
 
     <script src="semua-tugas.js"></script>
-
-</body>
+  </body>
 </html>
