@@ -150,9 +150,8 @@ function saveProfile() {
 
 
     try {
-
         localStorage.setItem('myProfile', JSON.stringify(profile));
-
+        
     } catch (error) {
 
         formError.textContent = 'Gagal menyimpan data. Ukuran foto mungkin terlalu besar.';
@@ -166,9 +165,7 @@ function saveProfile() {
 
     profileEdit.hidden = true;
     profileView.hidden = false;
-
     inputPhoto.value = '';
-
     formError.textContent = '';
 
 }
@@ -177,9 +174,7 @@ function saveProfile() {
 
 
 btnEdit.addEventListener('click', openEdit);
-
 btnSave.addEventListener('click', saveProfile);
-
 btnCancel.addEventListener('click', cancelEdit);
 
 renderProfile();
